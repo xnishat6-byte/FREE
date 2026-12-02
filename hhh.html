@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ফ্রি ফায়ার নাম চেকার</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            width: 300px;
+            text-align: center;
+        }
+        h3 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+        input {
+            width: 90%;
+            padding: 12px;
+            margin-bottom: 15px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-bottom: 10px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .copy-btn {
+            background-color: #28a745;
+        }
+        .copy-btn:hover {
+            background-color: #218838;
+        }
+        #result {
+            margin-top: 20px;
+            padding: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            color: #333;
+            word-break: break-all;
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h3>UID দিয়ে নাম চেক করুন</h3>
+    <input type="text" id="uid" placeholder="UID লিখুন">
+    <button onclick="checkName()">চেক করুন</button>
+    <div id="result"></div>
+    <button id="copyBtn" class="copy-btn" style="display: none;" onclick="copyResult()">নাম কপি করুন</button>
+</div>
+
+<script>
+    async function checkName() {
+        const uid = document.getElementById('uid').value.trim();
+        const result = document.getElementById('result');
+        const copyBtn = document.getElementById('copyBtn');
+        
+        if (!uid) {
+            alert('দয়া করে একটি সঠিক UID দিন');
+            return;
+        }
+        
+        result.innerText = 'লোড হচ্ছে...';
+        copyBtn.style.display = 'none';
+        
+        try {
+            const res = await fetch(`https://apixs.unaux.com/proxy.php?uid=${uid}`);
+            const data = await res.json();
+            
+            if (data.status && data.data && data.data.username) {
+                const username = data.data.username;
+                result.innerText = 'ইউজারনেম: ' + username;
+                copyBtn.style.display = 'block';
+                copyBtn.setAttribute('data-username', username);
+            } else {
+                result.innerText = 'দুঃখিত, এই UID-এর কোনো তথ্য পাওয়া যায়নি।';
+            }
+        } catch (e) {
+            result.innerText = 'সার্ভারে সংযোগ করতে সমস্যা হচ্ছে।';
+        }
+    }
+
+    function copyResult() {
+        const copyBtn = document.getElementById('copyBtn');
+        const username = copyBtn.getAttribute('data-username');
+        if (username) {
+            navigator.clipboard.writeText(username).then(() => {
+                alert('ইউজারনেম কপি করা হয়েছে: ' + username);
+            }).catch(err => {
+                alert('কপি করতে ব্যর্থ হয়েছে');
+            });
+        }
+    }
+</script>
+
+</body>
+</html>
